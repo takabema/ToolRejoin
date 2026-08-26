@@ -1,4 +1,3 @@
-# ToolRejoin
 cat << 'EOF' > ~/toolrejoin.sh
 #!/bin/bash
 trap 'pkill -P $$; echo -e "\n\e[1;31m🛑 Off Tools!\e[0m"; exit' SIGINT SIGTERM EXIT
@@ -23,11 +22,11 @@ done
 # ============ HỆ THỐNG QUÉT 4 PHẦN: DELTA - DEL - ZAM - ROBLOX ============
 clear
 echo -e "\e[1;36m==================================================\e[0m"
-echo -e "\e[1;35m🔍 Hệ thống đang tìm kiếm ứng dụng theo 4 bộ lọc...\e[0m"
+echo -e "\e[1;35m      🔍đang tìm kiếm ứng dụng...\e[0m"
 echo -e "\e[1;36m--------------------------------------------------\e[0m"
 
 # Sửa lỗi quét: Gom danh sách sạch sẽ, loại bỏ dòng trống và lọc trùng bằng sort -u
-ALL_CLONES=($(su -c "pm list packages" 2>/dev/null | grep -E "delta|delt|del|zam|roblox" | cut -d: -f2 | tr -d '\r ' | sort -u))
+ALL_CLONES=($(su -c "pm list packages" 2>/dev/null | grep -E "delta|del|zam|roblox" | cut -d: -f2 | tr -d '\r ' | sort -u))
 TOTAL_FOUND=${#ALL_CLONES[@]}
 
 if [ $TOTAL_FOUND -eq 0 ]; then
@@ -80,7 +79,7 @@ done
 # ==================== KÍCH HOẠT TRÌNH GIÁM SÁT TRÊN PACK ĐÃ CHỌN ====================
 clear
 echo -e "\e[1;36m==================================================\e[0m"
-echo -e "\e[1;32m📦 [HỆ THỐNG] Đã gộp thành công $COUNT_SELECTED file vào thành 1 Pack!\e[0m"
+echo -e "\e[1;32m📦 Đã gộp thành công $COUNT_SELECTED file vào thành 1 Pack!\e[0m"
 echo -e "\e[1;32m✅ XÁC THỰC HOÀN TẤT \e[0m| \e[1;33mID Game:\e[0m \e[1;32m$PLACE_ID\e[0m"
 echo -e "\e[1;35m🚀 TOOL REJOIN ĐANG CHẠY PACKAGE\e[0m"
 echo -e "\e[1;36m==================================================\e[0m"
@@ -90,15 +89,15 @@ COUNTER=0
 
 while true; do
     for P in $PACK_POOL; do
-        echo -e "\e[1;34m⚡ [$(date +%T)] 🔍 Đang quét ngầm:\e[0m \e[1;37m$P\e[0m"
+        echo -e "\e[1;34m⚡ [$(date +%T)] 🔍 Đang kiểm tra tab :\e[0m \e[1;37m$P\e[0m"
         
         WINDOW_INFO=$(su -c "dumpsys window displays" 2>/dev/null | grep -A 12 "Window.*$P")
         CURRENT_WINDOWS=$(echo "$WINDOW_INFO" | grep -E "mCurrentFocus|mFocusedApp|Window")
         
         if [[ "$CURRENT_WINDOWS" != *"$P"* ]] || ! su -c "pidof $P" >/dev/null; then
             echo -e "\e[1;31m┌────────────────────────────────────────────────┐\e[0m"
-            echo -e "\e[1;31m│ ⚠️  CẢNH BÁO: $P bị sập hoặc văng RAM!       │\e[0m"
-            echo -e "\e[1;31m│ 🔄 Đang kích hoạt lệnh ép nảy lại cửa sổ...   │\e[0m"
+            echo -e "\e[1;31m│ ⚠️  CẢNH BÁO: $P bị sập hoặc văng Game!       │\e[0m"
+            echo -e "\e[1;31m│ 🔄 Đang chạy lại tab...                       │\e[0m"
             echo -e "\e[1;31m└────────────────────────────────────────────────┘\e[0m"
             
             su -c "am force-stop $P" >/dev/null 2>&1
@@ -133,7 +132,7 @@ while true; do
     
     # ⚡ BOOST XẢ RAM ĐỆM MÁY ẢO CLOUDPHONE CỨ 45 GIÂY/LẦN
     if [ $COUNTER -ge 45 ]; then
-        echo -e "\e[1;35m✨ [$(date +%T)] 🛠️  Đang cứu hộ Disconnect & Giải phóng RAM Pack...\e[0m"
+        echo -e "\e[1;35m✨ [$(date +%T)] 🛠️  Đang rejoin & Giải phóng RAM Pack...\e[0m"
         su -c "sync && echo 3 > /proc/sys/vm/drop_caches" >/dev/null 2>&1
         COUNTER=0
     fi
