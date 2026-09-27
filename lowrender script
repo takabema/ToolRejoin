@@ -1,0 +1,91 @@
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+
+local player = Players.LocalPlayer
+local pgui = player:WaitForChild("PlayerGui")
+
+-- Configuration
+local TOGGLE_KEY = Enum.KeyCode.K -- Phím tắt dự phòng (vẫn bấm K được)
+local SCREEN_COLOR = Color3.fromRGB(0, 0, 0) -- Color3.fromRGB(255, 255, 255) nếu muốn màn hình TRẮNG
+
+local isAFKMode = false
+
+-- 1. Tạo GUI chứa màn hình che + Nút bấm
+local mainGui = Instance.new("ScreenGui")
+mainGui.Name = "AFK_Saver_Gui"
+mainGui.IgnoreGuiInset = true
+mainGui.ResetOnSpawn = false
+mainGui.Parent = pgui
+
+-- Màn hình che đen/trắng
+local background = Instance.new("Frame")
+background.Size = UDim2.new(1, 0, 1, 0)
+background.BackgroundColor3 = SCREEN_COLOR
+background.BorderSizePixel = 0
+background.Visible = false
+background.ZIndex = 1
+background.Parent = mainGui
+
+local textLabel = Instance.new("TextLabel")
+textLabel.Size = UDim2.new(1, 0, 0, 50)
+textLabel.Position = UDim2.new(0, 0, 0.5, -25)
+textLabel.BackgroundTransparency = 1
+textLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+textLabel.TextSize = 20
+textLabel.Font = Enum.Font.SourceSansBold
+textLabel.Text = "ĐÃ BẬT TIẾT KIỆM CPU (AFK)\nBấm nút bên dưới góc để TẮT"
+textLabel.Parent = background
+
+-- 2. Tạo Nút bấm Bật/Tắt (Luôn nằm trên cùng)
+local toggleButton = Instance.new("TextButton")
+toggleButton.Name = "ToggleButton"
+toggleButton.Size = UDim2.new(0, 120, 0, 40)
+toggleButton.Position = UDim2.new(0, 20, 0.5, -20) -- Bên trái giữa màn hình (dễ bấm)
+toggleButton.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+toggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleButton.TextSize = 16
+toggleButton.Font = Enum.Font.SourceSansBold
+toggleButton.Text = "BẬT AFK (CPU)"
+toggleButton.ZIndex = 10 -- Đảm bảo nút luôn đè lên màn hình đen
+toggleButton.Parent = mainGui
+
+-- Bo góc cho nút bấm đẹp hơn
+local uiCorner = Instance.new("UICorner")
+uiCorner.CornerRadius = UDim.new(0, 8)
+uiCorner.Parent = toggleButton
+
+-- Hàm xử lý Bật/Tắt
+local function toggleAFK()
+    isAFKMode = not isAFKMode
+    
+    if isAFKMode then
+        -- 1. Bật màn hình đen trước
+        background.Visible = true
+        toggleButton.Text = "TẮT AFK"
+        toggleButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+        
+        -- 2. Chờ 1 khung hình để UI kịp vẽ lên màn hình rồi mới tắt 3D Render
+        task.wait()
+        RunService:Set3DRenderingEnabled(false)
+    else
+        -- 1. Bật lại 3D Render trước
+        RunService:Set3DRenderingEnabled(true)
+        
+        -- 2. Tắt màn hình đen ngay sau đó
+        background.Visible = false
+        toggleButton.Text = "BẬT AFK (CPU)"
+        toggleButton.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    end
+end
+
+-- Lắng nghe sự kiện Click Nút
+toggleButton.MouseButton1Click:Connect(toggleAFK)
+
+-- Vẫn giữ phím tắt phụ (nếu thích bấm phím)
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if input.KeyCode == TOGGLE_KEY then
+        toggleAFK()
+    end
+end)
