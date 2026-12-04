@@ -26,7 +26,7 @@ echo -e "\e[1;35m      🔍đang tìm kiếm ứng dụng...\e[0m"
 echo -e "\e[1;36m--------------------------------------------------\e[0m"
 
 # Sửa lỗi quét: Gom danh sách sạch sẽ, loại bỏ dòng trống và lọc trùng bằng sort -u
-ALL_CLONES=($(su -c "pm list packages" 2>/dev/null | grep -E "delta|del|zam|roblox" | cut -d: -f2 | tr -d '\r ' | sort -u))
+ALL_CLONES=($(su -c "pm list packages" 2>/dev/null | grep -E "delta|del|zam|roblox|vip" | cut -d: -f2 | tr -d '\r ' | sort -u))
 TOTAL_FOUND=${#ALL_CLONES[@]}
 
 if [ $TOTAL_FOUND -eq 0 ]; then
